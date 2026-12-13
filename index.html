@@ -153,6 +153,10 @@ details.picks[open] summary::after{transform:rotate(-135deg)}
 .mk.k-stay{background:var(--card);color:var(--ink);border-color:var(--ink)}
 /* 底圖降低彩度，配合大地色調 */
 .leaflet-tile-pane{filter:saturate(.35) sepia(.15) brightness(1.02)}
+.rows{grid-column:1/-1;display:grid;grid-template-columns:44px 1fr;gap:6px 10px;margin:12px 0 0;
+  padding-top:12px;border-top:1px solid var(--line);font-size:13px}
+.rows dt{color:var(--mute)}
+.rows dd{margin:0;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -184,8 +188,15 @@ const BOOK = [
   {sec:"住宿", items:[
     {h:"Hotel Resort Inn Ishigakijima", when:"12/16 – 12/19，3 晚", note:"石垣市真栄里 491-2", tel:"+81-50-1807-5264", place:"hotel"}]},
   {sec:"租車", items:[
-    {h:"ORIX 取車・YUNA 店", when:"12/16 10:00", note:"Fit 等級；含 CDW＋RAP；合計 ¥22,180", code:"247279096", tel:"0980-84-4033", place:"orix_yuna"},
-    {h:"ORIX 還車・八重山店", when:"12/18 19:00 前", note:"真栄里 287-1", tel:"0980-83-2727", place:"orix_yaeyama"}]},
+    {h:"ORIX・Fit 等級禁菸車", when:"12/16 10:00 → 12/18 19:00", code:"247279096", rows:[
+      ["付款", "取車時在店內付 ¥22,180"],
+      ["明細", "基本 ¥18,000（含免責補償、導航、消費稅）＋甲租乙還 ¥2,200＋RAP ¥1,980"],
+      ["攜帶", "台灣駕照正本＋日文譯本＋護照＋信用卡；每位開車的人都要"],
+      ["導航", "有中文導航"],
+      ["還車", "19:00 前，加滿油；超時要另付費"],
+      ["聯絡", "店家只接受英文或日文"]]},
+    {h:"取車・石垣空港 YUNA 店", when:"12/16 10:00", note:"盛山 222-35；出機場到租車接駁巴士乘車處，接駁已登記 IT736", tel:"0980-84-4033", place:"orix_yuna"},
+    {h:"還車・八重山店", when:"12/18 19:00 前", note:"真栄里 287-1；走回飯店約 5–10 分鐘", tel:"0980-83-2727", place:"orix_yaeyama"}]},
   {sec:"餐廳", items:[
     {h:"炭火焼肉 たけさん亭", when:"12/16 17:30", note:"2 人", code:"X9QQUU", place:"takesan"},
     {h:"St.ELMO", when:"12/18 12:30", note:"2 人", code:"Q4VXCY", place:"stelmo"},
@@ -406,7 +417,7 @@ function renderBook(){
       if (it.tel) acts.push(`<a href="tel:${it.tel}" aria-label="撥號">${ICON.tel}</a>`);
       if (p) acts.push(`<a href="${navUrl(p)}" target="_blank" rel="noopener" aria-label="導航">${ICON.nav}</a>`);
       return `<div class="bk"><h3>${esc(it.h)}</h3><div class="acts">${acts.join('')}</div>
-        <div class="when">${esc(it.when)}</div>${it.note ? `<div class="note">${esc(it.note)}</div>` : ''}${it.code ? `<button class="code" data-code="${esc(it.code)}">${esc(it.code)}</button>` : ''}</div>`;
+        <div class="when">${esc(it.when)}</div>${it.note ? `<div class="note">${esc(it.note)}</div>` : ''}${it.code ? `<button class="code" data-code="${esc(it.code)}">${esc(it.code)}</button>` : ''}${it.rows ? `<dl class="rows">${it.rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}</div>`;
     }).join('')}</div>`).join('');
 }
 
