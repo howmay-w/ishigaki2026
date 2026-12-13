@@ -31,7 +31,7 @@ header{position:sticky;top:0;z-index:1000;background:var(--bg);
 .brand{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}
 .brand h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.02em}
 .brand span{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+nav{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
 nav button{height:52px;border-radius:14px;background:var(--card);border:1px solid var(--line);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
 nav b{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
@@ -159,6 +159,14 @@ details.picks[open] summary::after{transform:rotate(-135deg)}
 .rows dd{margin:0;color:var(--ink)}
 .alt{margin-top:6px;font-size:13px;color:var(--ink);display:flex;gap:8px;align-items:baseline}
 .alt b{flex:none;font-size:11px;font-weight:700;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:1px 5px;line-height:1.3}
+.tax-h{margin:8px 2px 4px}
+.lead{margin:0 2px 4px;font-size:14px;color:var(--ink)}
+.bk.tax{display:block}
+.bk.tax ol,.bk.tax ul{margin:0;padding-left:20px;font-size:14px;line-height:1.6}
+.bk.tax li+li{margin-top:6px}
+.bk.tax .note{margin-top:10px;font-size:12px}
+.bk.tax .plain{margin:0;font-size:14px;line-height:1.6}
+nav .book b{font-size:13px}
 </style>
 </head>
 <body>
@@ -177,6 +185,38 @@ details.picks[open] summary::after{transform:rotate(-135deg)}
     <details class="picks" id="picks" open><summary>逛逛＆買買</summary><div id="picklist"></div></details>
   </section>
   <section id="bookview" class="hidden"></section>
+  <section id="taxview" class="hidden">
+    <div class="daytitle tax-h">日本退稅新制</div>
+    <p class="lead">2026/11/1 起，免稅改成「先付含稅價，出境時海關確認，再退稅」。</p>
+
+    <div class="sec">在店裡</div>
+    <div class="bk tax"><ol>
+      <li>付<b>含稅價</b>，出示護照</li>
+      <li>同一家店、同一天，<b>未稅滿 ¥5,000</b> 才能辦</li>
+      <li>店家登記購買紀錄，依店家指示設定退款方式（信用卡、App、匯款或機場領現金，各店不同）</li>
+      <li>收據留到退款入帳</li>
+    </ol></div>
+
+    <div class="sec">在石垣機場（12/19）</div>
+    <div class="bk tax"><ol>
+      <li><b>託運行李前</b>，先到出境大廳的免稅手續機台刷護照</li>
+      <li>綠色：完成。紅色：帶商品到海關檢查處給海關看</li>
+      <li>完成後再去虎航櫃台託運</li>
+    </ol>
+    <p class="note">石垣機場在海關公布的設有機台與檢查處的機場名單內。Visit Japan Web 線上辦理只限成田、羽田、關西、中部、福岡、新千歲、那霸，石垣不能用。</p></div>
+
+    <div class="sec">注意</div>
+    <div class="bk tax"><ul>
+      <li>零食、化妝品等消耗品在日本吃掉或用掉，就不能退</li>
+      <li>免稅品要放好拿的地方，最好手提</li>
+      <li>店裡忘了登記，到機場無法補辦</li>
+      <li>購買後 90 天內出境辦理</li>
+      <li>機場安檢後的免稅店另計，結帳就是免稅價，不用走上面流程</li>
+    </ul></div>
+
+    <div class="sec">我們的時間</div>
+    <div class="bk tax"><p class="plain">06:45 首班 4 號巴士 → 約 07:05 到機場 → 免稅機台 → 託運報到 → 09:25 起飛。機台刷護照只要幾秒，被抽檢也有時間；但機台一定要在託運前。</p></div>
+  </section>
 </main>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -239,6 +279,10 @@ const bk = document.createElement('button');
 bk.className = 'book'; bk.innerHTML = '<b>預訂</b>';
 bk.onclick = () => show('book');
 tabs.appendChild(bk);
+const tx = document.createElement('button');
+tx.className = 'book'; tx.innerHTML = '<b>退稅</b>';
+tx.onclick = () => show('tax');
+tabs.appendChild(tx);
 
 /* ---------- time (JST) ---------- */
 const NOW_OVERRIDE = new URLSearchParams(location.search).get('now');
@@ -430,15 +474,17 @@ function renderBook(){
 
 /* ---------- switch view ---------- */
 function show(which){
-  window._day = which === 'book' ? null : which;
-  [...tabs.children].forEach((b, i) =>
-    b.setAttribute('aria-selected', which === 'book' ? i === TRIP.days.length : i === which));
-  const isBook = which === 'book';
-  document.getElementById('dayview').classList.toggle('hidden', isBook);
+  const n = TRIP.days.length;
+  const idx = which === 'book' ? n : which === 'tax' ? n + 1 : which;
+  window._day = typeof which === 'number' ? which : null;
+  [...tabs.children].forEach((b, i) => b.setAttribute('aria-selected', i === idx));
+  const isBook = which === 'book', isTax = which === 'tax';
+  document.getElementById('dayview').classList.toggle('hidden', isBook || isTax);
   document.getElementById('bookview').classList.toggle('hidden', !isBook);
+  document.getElementById('taxview').classList.toggle('hidden', !isTax);
   if (isBook) renderBook();
-  else { renderDay(which); setTimeout(() => map.invalidateSize(), 0); }
-  try { history.replaceState(null, '', '#' + (isBook ? 'book' : 'd' + (which + 1))); } catch (e) {}
+  else if (!isTax) { renderDay(which); setTimeout(() => map.invalidateSize(), 0); }
+  try { history.replaceState(null, '', '#' + (isBook ? 'book' : isTax ? 'tax' : 'd' + (which + 1))); } catch (e) {}
   window.scrollTo({top:0});
 }
 
@@ -475,7 +521,7 @@ renderNow();
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
-show(h === '#book' ? 'book' : /^#d[1-4]$/.test(h) ? +h[2] - 1 : today >= 0 ? today : 0);
+show(h === '#book' ? 'book' : h === '#tax' ? 'tax' : /^#d[1-4]$/.test(h) ? +h[2] - 1 : today >= 0 ? today : 0);
 </script>
 </body>
 </html>
