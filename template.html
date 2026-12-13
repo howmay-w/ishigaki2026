@@ -184,7 +184,12 @@ const TRIP = /*TRIP*/null;
 const BOOK = [
   {sec:"航班", items:[
     {h:"IT736 去程", when:"12/16 06:35 → 08:35", note:"桃園 T1 → 石垣", code:"TYD42Q"},
-    {h:"IT737 回程", when:"12/19 09:25 → 09:35", note:"石垣 → 桃園 T1", code:"TYD42Q"}]},
+    {h:"IT737 回程", when:"12/19 09:25 → 09:35", note:"石垣 → 桃園 T1", code:"TYD42Q"},
+    {h:"行李額度", when:"虎航 TYD42Q", rows:[
+      ["去程", "託運 15 kg"],
+      ["回程", "託運 25 kg"],
+      ["手提", "每人 10 kg"],
+      ["提醒", "行動電源只能手提；泡盛、調味料等液體放託運"]]}]},
   {sec:"住宿", items:[
     {h:"Hotel Resort Inn Ishigakijima", when:"12/16 – 12/19，3 晚", note:"石垣市真栄里 491-2", tel:"+81-50-1807-5264", place:"hotel"}]},
   {sec:"租車", items:[
