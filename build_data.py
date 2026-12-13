@@ -41,8 +41,9 @@ Q = {
  "teppen":"てっぺん 石垣市石垣15-4", "yuratiku":"ゆらてぃく市場 石垣","orix_yaeyama":"オリックスレンタカー 八重山店","busstop":"サンエー前 バス停 石垣",
 }
 
-def s(time_, name, note="", place=None, kind="sight", tel=None, walk=False, book=None, stay=None):
+def s(time_, name, note="", place=None, kind="sight", tel=None, walk=False, book=None, stay=None, alt=None):
     d = {"t": time_, "name": name, "note": note, "kind": kind}
+    if alt: d["alt"] = alt
     if book: d["book"] = book
     if stay is not None: d["stay"] = stay
     if place:
@@ -89,39 +90,39 @@ days = [
     s("08:35", "抵達石垣空港", place="airport", kind="move"),
     s("10:00", "ORIX YUNA 店取車", "機場接駁，已登記 IT736", "orix_yuna", "move", "0980-84-4033", book={"code":"247279096","tip":"CDW＋RAP 已含，現場不用再加保險"}),
     s("", "玉取崎展望台", place="tamatori"),
-    s("", "平久保崎燈塔", "累了可略過", "hirakubo"),
+    s("", "平久保崎燈塔", "", "hirakubo", alt="略過，約省 45 分鐘"),
     s("12:30", "かーら家食堂", "11:30–15:00", "kaaraya", "food"),
     s("14:00", "宮良橋 紅樹林", "橋西側停車場，可走到水邊", "miyarabashi"),
-    s("15:00", "入住 Hotel Resort Inn", "", "hotel", "stay", "+81-50-1807-5264", book={"tip":"標準雙床房，3 晚"}),
+    s("15:00", "入住 Hotel Resort Inn", "房內有洗衣機，評論提到有烘衣；對面有超市", "hotel", "stay", "+81-50-1807-5264", book={"tip":"標準雙床房，3 晚"}),
     s("17:30", "炭火焼肉 たけさん亭", "", "takesan", "food", book={"code":"X9QQUU","tip":"2 人"}),
-    s("", "甜點 NICCHI", "14:00–24:00", "nicchi", "food", stay=40),
+    s("", "甜點 NICCHI", "14:00–24:00", "nicchi", "food", stay=40, alt="略過，直接回飯店洗衣休息"),
     s("", "回飯店", place="hotel", kind="stay"),
   ]},
   {"date": "12/17", "dow": "四", "title": "川平灣・夕陽", "stops": [
-    s("10:00", "飯店出發", place="hotel", kind="stay"),
+    s("10:00", "飯店出發", place="hotel", kind="stay", alt="早餐前一晚在對面超市買，房內吃"),
     s("上午", "公設市場・ユーグレナモール", "特產品販売センター 10:00–19:00", "market", "shop"),
     s("12:00", "焼肉 おおつか 本店", "11:00–22:30，不定休；無停車場", "otsuka", "food", "0980-87-9611"),
     s("13:20", "石垣やいま村", "古民家、松鼠猴、民謠表演", "yaimamura"),
     s("", "名藏 Anparu", place="anparu"),
     s("14:30", "川平灣 玻璃底船・川平公園展望台", "出發前 2 小時線上預約", "kabirapark"),
-    s("", "米原椰子林步道", "約 10 分鐘；周邊工房、黑珍珠店", "yonehara"),
+    s("", "米原椰子林步道", "約 10 分鐘；周邊工房、黑珍珠店", "yonehara", alt="略過，川平工房逛完直接去御神崎"),
     s("17:30", "御神崎 夕陽", "日落約 18:00", "ugan"),
-    s("19:00", "石垣島麺処 美崎町店", "附近投幣停車場", "menya", "food"),
+    s("19:00", "石垣島麺処 美崎町店", "附近投幣停車場", "menya", "food", alt="看完夕陽直接回飯店（約 35 分），對面超市買菜回房煮"),
     s("", "回飯店", place="hotel", kind="stay"),
   ]},
   {"date": "12/18", "dow": "五", "title": "St.ELMO・購物", "stops": [
-    s("10:10", "飯店出發", place="hotel", kind="stay"),
+    s("10:10", "飯店出發", place="hotel", kind="stay", alt="早餐前一晚在對面超市買，房內吃"),
     s("10:30", "やちむん館工房", "器皿、民具、織物；位置待確認，導航用店名", "yachimun", "shop", stay=60),
     s("12:30", "St.ELMO 午餐", "", "stelmo", "food", book={"code":"Q4VXCY","tip":"2 人"}),
     s("", "離島碼頭・具志堅用高像", place="terminal"),
     s("", "ユーグレナモール選物", "Shimaai（13:00 起）、YouI、Avance、石垣ペンギン、島の装い。STORE", "shops", "shop"),
     s("16:30", "Teppen てっぺん", "", "teppen", "food", book={"tip":"2 人；逾時 30 分未聯絡會取消"}, stay=90),
-    s("", "ゆらてぃく市場", "JA 農產市場，買石垣牛、島蔬果回飯店煮宵夜；9:00–19:00", "yuratiku", "shop", stay=25),
+    s("", "ゆらてぃく市場", "JA 農產市場，買石垣牛、島蔬果回飯店煮宵夜；9:00–19:00", "yuratiku", "shop", stay=25, alt="12/17 已在飯店煮過，可略過直接還車"),
     s("19:00 前", "ORIX 八重山店還車", "", "orix_yaeyama", "move", "0980-83-2727", book={"code":"247279096","tip":"還車前加滿油"}),
     s("", "走回飯店", "煮石垣牛宵夜；鍋具向櫃台付費借", "hotel", "stay", walk=True),
   ]},
   {"date": "12/19", "dow": "六", "title": "回程", "stops": [
-    s("06:30", "飯店出發", "行李帶齊", "hotel", "stay", stay=0),
+    s("06:30", "飯店出發", "行李帶齊；早餐前一晚買好", "hotel", "stay", stay=0),
     s("06:35", "サンエー前站", "搭 06:45 首班 4 號；錯過就搭計程車", "busstop", "move", walk=True),
     s("07:05", "石垣空港", "報到託運，商店 07:00 開", "airport", "move"),
     s("09:25", "IT737 起飛", kind="move", book={"code":"TYD42Q","tip":"託運 25 kg、手提每人 10 kg"}),

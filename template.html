@@ -157,6 +157,8 @@ details.picks[open] summary::after{transform:rotate(-135deg)}
   padding-top:12px;border-top:1px solid var(--line);font-size:13px}
 .rows dt{color:var(--mute)}
 .rows dd{margin:0;color:var(--ink)}
+.alt{margin-top:6px;font-size:13px;color:var(--ink);display:flex;gap:8px;align-items:baseline}
+.alt b{flex:none;font-size:11px;font-weight:700;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:1px 5px;line-height:1.3}
 </style>
 </head>
 <body>
@@ -301,7 +303,7 @@ function renderDay(i){
     li.innerHTML = `
       <div class="t${hasTime ? '' : ' est'}">${timeHtml}</div>
       ${s.lat ? `<div class="pin">${s.n}</div>` : `<div class="pin dot"></div>`}
-      <div><div class="name">${esc(s.name)}</div>${s.note ? `<div class="note">${esc(s.note)}</div>` : ''}${bookHtml}</div>
+      <div><div class="name">${esc(s.name)}</div>${s.note ? `<div class="note">${esc(s.note)}</div>` : ''}${s.alt ? `<div class="alt"><b>備案</b>${esc(s.alt)}</div>` : ''}${bookHtml}</div>
       <div class="acts">${acts.join('')}</div>`;
     tl.appendChild(li);
 
