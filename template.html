@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#E5E3E4">
+<title>石垣島 12.16–12.19</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="石垣島">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E5E3E4; --card:#F7F6F5; --ink:#1E1702; --mute:#5F5B46; --line:#D2CFC9;
+  --sea:#047C58; --food:#342005; --shop:#8C886B; --stay:#1E1702; --move:#B3AF98;
+  --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans TC",-apple-system,BlinkMacSystemFont,"PingFang TC",sans-serif;
+  font-size:15px;line-height:1.5}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+
+header{position:sticky;top:0;z-index:1000;background:var(--bg);
+  padding:calc(env(safe-area-inset-top) + 14px) 16px 10px}
+.brand{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+.brand h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.02em}
+.brand span{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+nav button{height:52px;border-radius:14px;background:var(--card);border:1px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
+nav b{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+nav small{font-size:11px;color:var(--mute)}
+nav button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+nav button[aria-selected=true] small{color:#C9C5AE}
+nav .book b{font-size:14px}
+
+main{padding:4px 16px calc(env(safe-area-inset-bottom) + 40px)}
+#map{margin-top:2px;margin-bottom:8px;height:42vh;min-height:260px;border-radius:var(--r);overflow:hidden;
+  border:1px solid var(--line);background:#E6E9E4}
+.daytitle{font-size:19px;font-weight:700}
+
+.tl{list-style:none;margin:0;padding:0}
+.stop{display:grid;grid-template-columns:54px 30px 1fr auto;align-items:start;
+  column-gap:8px;padding:12px 12px;border-radius:8px}
+.stop.mapped{cursor:pointer}
+.stop.on{background:var(--card)}
+.t{font-size:14px;font-weight:500;font-variant-numeric:tabular-nums;padding-top:3px;color:var(--ink)}
+.t:empty::before{content:"";}
+.pin{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+  font-size:13px;font-weight:700;color:#fff;background:var(--sea);margin-top:1px}
+.pin.dot{width:10px;height:10px;margin:8px auto 0;background:transparent;border:2px solid var(--move)}
+.k-food .pin{background:var(--food)} .k-shop .pin{background:var(--shop)}
+.k-stay .pin{background:var(--stay)} .k-move .pin{background:var(--move)}
+.k-move .pin.dot,.pin.dot{background:transparent}
+.name{font-weight:700;font-size:16px;line-height:1.35}
+.note{font-size:13px;color:var(--mute);margin-top:2px}
+.acts{display:flex;gap:6px}
+.acts a{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+  background:var(--card);border:1px solid var(--line)}
+.acts svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.leg{display:grid;grid-template-columns:54px 30px 1fr;column-gap:8px;
+  font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;padding:0 12px}
+.leg i{display:block;width:2px;height:22px;margin:0 auto;background:var(--line)}
+.leg span{align-self:center}
+
+
+.mk{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+  color:#fff;font:700 13px/1 "Noto Sans TC",sans-serif;background:var(--sea);
+  border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:transform .15s}
+.mk.k-food{background:var(--food)} .mk.k-shop{background:var(--shop)}
+.mk.k-stay{background:var(--stay)} .mk.k-move{background:var(--move)}
+.mk.approx{border-style:dashed}
+.mk.on{transform:scale(1.3)}
+.leaflet-popup-content{margin:10px 14px;font:500 14px/1.4 "Noto Sans TC",sans-serif}
+.leaflet-container a.leaflet-popup-close-button{display:none}
+
+.book-list{display:grid;gap:10px;margin-top:4px}
+.bk{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;
+  display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+.bk h3{margin:0;font-size:16px}
+.bk .when{font-size:13px;color:var(--sea);font-weight:700;font-variant-numeric:tabular-nums}
+.bk .note{grid-column:1}
+.bk .acts{grid-row:1/span 3;grid-column:2}
+.sec{font-size:13px;color:var(--mute);margin:22px 2px 8px;font-weight:500}
+.sec:first-child{margin-top:8px}
+.hidden{display:none}
+.t.est{color:var(--mute);font-weight:400}
+.t small{display:block;font-size:11px;color:var(--mute);font-weight:400;line-height:1.2}
+.bkchip{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:4px 10px 4px 8px;border-radius:99px;
+  background:#D6E9E1;color:var(--sea);font-size:12px;font-weight:700;border:0}
+.bkchip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--sea)}
+.bkchip code{font:700 12px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:var(--ink)}
+.bkchip.ok{background:var(--sea);color:#fff}.bkchip.ok code{color:#fff}.bkchip.ok::before{background:#fff}
+.bktip{font-size:12px;color:var(--mute);margin-top:4px}
+.stop.cur{background:var(--card)}
+.stop.cur .name::after,.stop.next .name::after{margin-left:8px;font-size:11px;font-weight:700;color:#fff;
+  padding:2px 7px;border-radius:99px;vertical-align:2px}
+.stop.cur .name::after{content:"進行中";background:var(--sea)}
+.stop.next .name::after{content:"下一站";background:var(--food)}
+.stop.next .t{color:var(--food)}
+.stop.past{opacity:.5}
+#nowbar{display:none;margin-top:10px;width:100%;text-align:left;background:var(--ink);color:#fff;border-radius:14px;
+  padding:10px 14px;font-size:13px;line-height:1.45}
+#nowbar.show{display:block}
+#nowbar b{font-size:15px}
+#nowbar span{color:#C9C5AE}
+nav button.today small::after{content:"・今天"}
+.dayhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 2px 8px}
+.dayhead .daytitle{margin:0}
+.maptoggle{flex:none;height:34px;padding:0 14px;border-radius:99px;border:1px solid var(--line);
+  background:var(--card);font-size:13px;font-weight:500}
+.maptoggle[aria-pressed=false]{background:var(--ink);color:#fff;border-color:var(--ink)}
+#map.closed{display:none}
+.wx{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:10px 14px;margin:0 0 6px;font-size:13px;color:var(--mute);min-height:48px}
+.wx .ic{font-size:24px;line-height:1}
+.wx b{color:var(--ink);font-size:15px;font-weight:700;margin-right:6px}
+.wx .row{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}
+.wx .rain{color:var(--food);font-weight:500;width:100%}
+details.picks{margin-top:22px;border-top:1px solid var(--line);padding-top:6px}
+details.picks summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;
+  font-size:17px;font-weight:700;padding:10px 2px}
+details.picks summary::-webkit-details-marker{display:none}
+details.picks summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);
+  transform:rotate(45deg);margin-right:6px;transition:transform .2s}
+details.picks[open] summary::after{transform:rotate(-135deg)}
+.pk{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:10px;
+  display:grid;grid-template-columns:1fr auto;gap:4px 10px}
+.pk .tag{font-size:11px;font-weight:700;color:var(--mute);letter-spacing:.04em}
+.pk h4{margin:0;font-size:16px}
+.pk p{margin:0;font-size:14px;color:var(--ink);grid-column:1/-1}
+.pk .hr{font-size:12px;color:var(--mute);grid-column:1/-1}
+.pk .acts{grid-row:1/span 2;grid-column:2;align-self:start}
+.code{font:700 15px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:var(--ink);
+  background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:6px 10px;justify-self:start;margin-top:6px;grid-column:1}
+.code.ok{border-color:var(--sea);color:var(--sea)}
+
+/* 垂直置中修正：Noto Sans TC 的字身上下留白不對稱 */
+.pin,.mk,.maptoggle,nav b,nav small,.bkchip,.code,#nowbar b,
+.stop.cur .name::after,.stop.next .name::after{line-height:1}
+.pin,.mk{padding-bottom:1px}
+.maptoggle{display:inline-flex;align-items:center;padding-bottom:1px}
+.stop.cur .name::after,.stop.next .name::after{display:inline-block;padding:4px 7px 4px}
+
+/* 飯店：白底深框，與餐廳區分 */
+.k-stay .pin{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.mk.k-stay{background:var(--card);color:var(--ink);border-color:var(--ink)}
+/* 底圖降低彩度，配合大地色調 */
+.leaflet-tile-pane{filter:saturate(.35) sepia(.15) brightness(1.02)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><h1>石垣島</h1><span>12.16 – 12.19</span></div>
+  <nav id="tabs" role="tablist"></nav>
+  <button id="nowbar"></button>
+</header>
+<main>
+  <section id="dayview">
+    <div class="dayhead"><div class="daytitle" id="daytitle"></div>
+      <button class="maptoggle" id="maptoggle" aria-pressed="true">隱藏地圖</button></div>
+    <div class="wx" id="wx"></div>
+    <div id="map"></div>
+    <ol class="tl" id="tl"></ol>
+    <details class="picks" id="picks" open><summary>逛逛＆買買</summary><div id="picklist"></div></details>
+  </section>
+  <section id="bookview" class="hidden"></section>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const TRIP = /*TRIP*/null;
+
+const BOOK = [
+  {sec:"航班", items:[
+    {h:"IT736 去程", when:"12/16 06:35 → 08:35", note:"桃園 T1 → 石垣", code:"TYD42Q"},
+    {h:"IT737 回程", when:"12/19 09:25 → 09:35", note:"石垣 → 桃園 T1", code:"TYD42Q"}]},
+  {sec:"住宿", items:[
+    {h:"Hotel Resort Inn Ishigakijima", when:"12/16 – 12/19，3 晚", note:"石垣市真栄里 491-2", tel:"+81-50-1807-5264", place:"hotel"}]},
+  {sec:"租車", items:[
+    {h:"ORIX 取車・YUNA 店", when:"12/16 10:00", note:"Fit 等級；含 CDW＋RAP；合計 ¥22,180", code:"247279096", tel:"0980-84-4033", place:"orix_yuna"},
+    {h:"ORIX 還車・八重山店", when:"12/18 19:00 前", note:"真栄里 287-1", tel:"0980-83-2727", place:"orix_yaeyama"}]},
+  {sec:"餐廳", items:[
+    {h:"炭火焼肉 たけさん亭", when:"12/16 17:30", note:"2 人", code:"X9QQUU", place:"takesan"},
+    {h:"St.ELMO", when:"12/18 12:30", note:"2 人", code:"Q4VXCY", place:"stelmo"},
+    {h:"Teppen てっぺん", when:"12/18 16:30", note:"2 人；逾時 30 分未聯絡會取消", place:"teppen"}]},
+];
+
+const ICON = {
+  nav:'<svg viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></svg>',
+  tel:'<svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>'
+};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const navUrl = (s, walk) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.q || (s.lat + ',' + s.lng))}&travelmode=${walk ? 'walking' : 'driving'}`;
+const PLACES = {};
+TRIP.days.forEach(d => d.stops.forEach(s => { if (s.place) PLACES[s.place] = s; }));
+
+/* ---------- map ---------- */
+const map = L.map('map', {zoomControl:false, attributionControl:true});
+L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', {
+  maxZoom:18, attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">地理院タイル</a>'
+}).addTo(map);
+const layer = L.layerGroup().addTo(map);
+let markers = {};
+
+/* ---------- tabs ---------- */
+const tabs = document.getElementById('tabs');
+TRIP.days.forEach((d, i) => {
+  const b = document.createElement('button');
+  b.innerHTML = `<b>${d.date.split('/')[1]}</b><small>${d.dow}</small>`;
+  b.onclick = () => show(i);
+  tabs.appendChild(b);
+});
+const bk = document.createElement('button');
+bk.className = 'book'; bk.innerHTML = '<b>預訂</b>';
+bk.onclick = () => show('book');
+tabs.appendChild(bk);
+
+/* ---------- time (JST) ---------- */
+const NOW_OVERRIDE = new URLSearchParams(location.search).get('now');
+function jstNow(){
+  const n = NOW_OVERRIDE ? new Date(Date.parse(NOW_OVERRIDE + 'Z')) : new Date(Date.now() + 9 * 3600e3);
+  return {md:`${n.getUTCMonth()+1}/${n.getUTCDate()}`, min:n.getUTCHours()*60 + n.getUTCMinutes(), y:n.getUTCFullYear()};
+}
+const toMin = t => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ''); return m ? +m[1]*60 + +m[2] : null; };
+const fmt = m => `${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
+const DWELL = {sight:30, food:60, shop:45, stay:0, move:10};
+/* 每站估計時間（日本時間，分鐘）：有寫時間的用寫的，其餘依上一站停留＋車程推算 */
+TRIP.days.forEach(d => {
+  let prev = null;
+  d.stops.forEach(s => {
+    const own = toMin(s.t);
+    if (own !== null) s.est = own + (s.tw ? 60 : 0);
+    else if (prev && prev.est != null) s.est = prev.est + (prev.stay ?? DWELL[prev.kind]) + (s.leg ? s.leg.min : 0);
+    s.end = s.est != null ? s.est + (s.stay ?? DWELL[s.kind]) : null;
+    prev = s;
+  });
+});
+/* 目前進行中與下一站 */
+function status(d){
+  const now = jstNow();
+  if (now.y !== 2026 || now.md !== d.date) return {cur:-1, next:-1};
+  let cur = -1;
+  d.stops.forEach((s, k) => { if (s.est != null && s.est <= now.min) cur = k; });
+  let next = d.stops.findIndex((s, k) => k > cur && s.est != null);
+  const last = d.stops[d.stops.length - 1];
+  if (cur === d.stops.length - 1 && last.end != null && now.min > last.end + 30) cur = -1;
+  return {cur, next};
+}
+
+/* ---------- render a day ---------- */
+function renderDay(i){
+  const d = TRIP.days[i];
+  document.getElementById('daytitle').textContent = d.title;
+  const tl = document.getElementById('tl');
+  tl.innerHTML = '';
+  layer.clearLayers(); markers = {};
+  const bounds = [];
+  const st = status(d);
+
+  d.stops.forEach((s, k) => {
+    if (s.leg) {
+      const leg = document.createElement('li');
+      leg.className = 'leg';
+      leg.innerHTML = `<span></span><i></i><span>${s.walk ? '走路' : s.bus ? '巴士' : '車程'} 約 ${s.leg.min} 分・${s.leg.km} km</span>`;
+      tl.appendChild(leg);
+      L.polyline(s.leg.path, {color:'#fff', weight:7, opacity:.9}).addTo(layer);
+      L.polyline(s.leg.path, {color:'#047C58', weight:4, opacity:.9, dashArray: s.walk ? '2 7' : s.legApprox ? '6 8' : null}).addTo(layer);
+    }
+    const li = document.createElement('li');
+    li.className = `stop k-${s.kind}` + (s.lat ? ' mapped' : '') + (k === st.cur ? ' cur' : '') + (k === st.next ? ' next' : '') + (st.cur > k ? ' past' : '');
+    li.id = `s${i}-${k}`;
+    const hasTime = toMin(s.t) !== null;
+    const timeHtml = hasTime ? esc(s.t) : s.est != null ? (s.t ? `${esc(s.t)}<small>約 ${fmt(s.est)}</small>` : `約 ${fmt(s.est)}`) : esc(s.t);
+    const bookHtml = s.book ? `${s.book.code ? `<button class="bkchip" data-code="${esc(s.book.code)}">已訂 <code>${esc(s.book.code)}</code></button>` : `<span class="bkchip">已訂</span>`}${s.book.tip ? `<div class="bktip">${esc(s.book.tip)}</div>` : ''}` : '';
+    const acts = [];
+    if (s.tel) acts.push(`<a href="tel:${s.tel}" aria-label="撥號" onclick="event.stopPropagation()">${ICON.tel}</a>`);
+    if (s.lat) acts.push(`<a href="${navUrl(s, s.walk)}" target="_blank" rel="noopener" aria-label="導航" onclick="event.stopPropagation()">${ICON.nav}</a>`);
+    li.innerHTML = `
+      <div class="t${hasTime ? '' : ' est'}">${timeHtml}</div>
+      ${s.lat ? `<div class="pin">${s.n}</div>` : `<div class="pin dot"></div>`}
+      <div><div class="name">${esc(s.name)}</div>${s.note ? `<div class="note">${esc(s.note)}</div>` : ''}${bookHtml}</div>
+      <div class="acts">${acts.join('')}</div>`;
+    tl.appendChild(li);
+
+    if (s.lat) {
+      if (!markers[s.place]) {
+        const icon = L.divIcon({className:'', iconSize:[28,28], iconAnchor:[14,14],
+          html:`<div class="mk k-${s.kind}${s.approx ? ' approx' : ''}">${s.n}</div>`});
+        const m = L.marker([s.lat, s.lng], {icon}).addTo(layer)
+          .bindPopup(esc(s.name), {offset:[0,-10]});
+        m.on('click', () => focusStop(li, s, false));
+        markers[s.place] = m;
+      }
+      li._marker = markers[s.place];
+      li.onclick = () => focusStop(li, s, true);
+      bounds.push([s.lat, s.lng]);
+    }
+  });
+  window._fit = bounds.length ? bounds : null;
+  if (bounds.length) map.fitBounds(bounds, {padding:[28,28], maxZoom:15});
+  renderPicks(d);
+  renderWeather(d);
+}
+
+function renderPicks(d){
+  const box = document.getElementById('picks');
+  box.classList.toggle('hidden', !d.picks.length);
+  document.getElementById('picklist').innerHTML = d.picks.map(p => `
+    <div class="pk"><div><div class="tag">${esc(p.tag)}</div><h4>${esc(p.name)}</h4></div>
+      <div class="acts">${p.q ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.q)}" target="_blank" rel="noopener" aria-label="地圖">${ICON.nav}</a>` : ''}</div>
+      <p>${esc(p.desc)}</p>${p.hours ? `<div class="hr">${esc(p.hours)}</div>` : ''}</div>`).join('');
+}
+
+/* ---------- weather (Open-Meteo, 石垣市街) ---------- */
+const WX = {0:['☀️','晴'],1:['🌤','大致晴'],2:['⛅','局部多雲'],3:['☁️','陰'],45:['🌫','霧'],48:['🌫','霧'],
+  51:['🌦','毛毛雨'],53:['🌦','毛毛雨'],55:['🌦','毛毛雨'],61:['🌧','小雨'],63:['🌧','中雨'],65:['🌧','大雨'],
+  80:['🌦','陣雨'],81:['🌧','陣雨'],82:['⛈','強陣雨'],95:['⛈','雷雨'],96:['⛈','雷雨'],99:['⛈','雷雨']};
+let wxData = null, wxPromise = null;
+function loadWx(){
+  if (wxPromise) return wxPromise;
+  try {
+    const c = JSON.parse(localStorage.getItem('ishigaki-wx') || 'null');
+    if (c && Date.now() - c.at < 3 * 3600e3) { wxData = c.data; return wxPromise = Promise.resolve(wxData); }
+  } catch (e) {}
+  const url = 'https://api.open-meteo.com/v1/forecast?latitude=24.34&longitude=124.16'
+    + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,sunset'
+    + '&hourly=precipitation_probability&timezone=Asia%2FTokyo&forecast_days=16';
+  return wxPromise = fetch(url).then(r => r.json()).then(j => {
+    wxData = j;
+    try { localStorage.setItem('ishigaki-wx', JSON.stringify({at:Date.now(), data:j})); } catch (e) {}
+    return j;
+  });
+}
+function renderWeather(d){
+  const el = document.getElementById('wx');
+  const iso = '2026-' + d.date.split('/').map(x => x.padStart(2,'0')).join('-');
+  const opens = new Date(Date.parse(iso) - 15 * 864e5);
+  el.innerHTML = '<span>載入天氣中…</span>';
+  loadWx().then(j => {
+    const i = j.daily.time.indexOf(iso);
+    if (i < 0) {
+      el.innerHTML = `<span class="ic">🗓</span><span>預報約 ${opens.getMonth()+1}/${opens.getDate()} 起可查</span>`;
+      return;
+    }
+    const [ic, label] = WX[j.daily.weather_code[i]] || ['🌡',''];
+    const hrs = [];
+    j.hourly.time.forEach((t, k) => { if (t.startsWith(iso) && j.hourly.precipitation_probability[k] >= 50) hrs.push(+t.slice(11,13)); });
+    const rain = hrs.length ? `${hrs[0]}–${hrs[hrs.length-1]+1} 時降雨機率較高` : '';
+    const sunset = j.daily.sunset[i].slice(11,16);
+    el.innerHTML = `<span class="ic">${ic}</span><div class="row"><span><b>${label}</b>${Math.round(j.daily.temperature_2m_min[i])}–${Math.round(j.daily.temperature_2m_max[i])}°C</span>
+      <span>降雨 ${j.daily.precipitation_probability_max[i] ?? '—'}%</span><span>日落 ${sunset}</span>${rain ? `<span class="rain">${rain}</span>` : ''}</div>`;
+  }).catch(() => { el.innerHTML = '<span>天氣暫時無法取得</span>'; });
+}
+
+/* ---------- map toggle ---------- */
+const mt = document.getElementById('maptoggle');
+function setMap(open){
+  document.getElementById('map').classList.toggle('closed', !open);
+  mt.setAttribute('aria-pressed', open);
+  mt.textContent = open ? '隱藏地圖' : '顯示地圖';
+  try { localStorage.setItem('ishigaki-map', open ? '1' : '0'); } catch (e) {}
+  if (open) setTimeout(() => { map.invalidateSize(); if (window._fit) map.fitBounds(window._fit, {padding:[28,28], maxZoom:15}); }, 0);
+}
+mt.onclick = () => setMap(mt.getAttribute('aria-pressed') !== 'true');
+
+/* ---------- copy code ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('.code, .bkchip[data-code]'); if (!b) return;
+  e.stopPropagation();
+  const html = b.innerHTML;
+  const done = () => { b.classList.add('ok'); b.innerHTML = '已複製'; setTimeout(() => { b.classList.remove('ok'); b.innerHTML = html; }, 1200); };
+  if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.code).then(done).catch(() => {});
+});
+
+function focusStop(li, s, fly){
+  if (mt.getAttribute('aria-pressed') !== 'true') setMap(true);
+  document.querySelectorAll('.stop.on').forEach(e => e.classList.remove('on'));
+  document.querySelectorAll('.mk.on').forEach(e => e.classList.remove('on'));
+  li.classList.add('on');
+  const el = li._marker.getElement();
+  if (el) el.firstChild.classList.add('on');
+  li._marker.openPopup();
+  if (fly) {
+    map.flyTo([s.lat, s.lng], Math.max(map.getZoom(), 14), {duration:.6});
+    document.getElementById('map').scrollIntoView({behavior:'smooth', block:'end'});
+  } else {
+    li.scrollIntoView({behavior:'smooth', block:'center'});
+  }
+}
+
+/* ---------- bookings ---------- */
+function renderBook(){
+  const v = document.getElementById('bookview');
+  v.innerHTML = BOOK.map(g => `
+    <div class="sec">${g.sec}</div>
+    <div class="book-list">${g.items.map(it => {
+      const p = it.place && PLACES[it.place];
+      const acts = [];
+      if (it.tel) acts.push(`<a href="tel:${it.tel}" aria-label="撥號">${ICON.tel}</a>`);
+      if (p) acts.push(`<a href="${navUrl(p)}" target="_blank" rel="noopener" aria-label="導航">${ICON.nav}</a>`);
+      return `<div class="bk"><h3>${esc(it.h)}</h3><div class="acts">${acts.join('')}</div>
+        <div class="when">${esc(it.when)}</div>${it.note ? `<div class="note">${esc(it.note)}</div>` : ''}${it.code ? `<button class="code" data-code="${esc(it.code)}">${esc(it.code)}</button>` : ''}</div>`;
+    }).join('')}</div>`).join('');
+}
+
+/* ---------- switch view ---------- */
+function show(which){
+  window._day = which === 'book' ? null : which;
+  [...tabs.children].forEach((b, i) =>
+    b.setAttribute('aria-selected', which === 'book' ? i === TRIP.days.length : i === which));
+  const isBook = which === 'book';
+  document.getElementById('dayview').classList.toggle('hidden', isBook);
+  document.getElementById('bookview').classList.toggle('hidden', !isBook);
+  if (isBook) renderBook();
+  else { renderDay(which); setTimeout(() => map.invalidateSize(), 0); }
+  try { history.replaceState(null, '', '#' + (isBook ? 'book' : 'd' + (which + 1))); } catch (e) {}
+  window.scrollTo({top:0});
+}
+
+function renderNow(){
+  const bar = document.getElementById('nowbar');
+  const now = jstNow();
+  const i = TRIP.days.findIndex(d => now.y === 2026 && d.date === now.md);
+  [...tabs.children].forEach((b, k) => b.classList.toggle('today', k === i));
+  if (i < 0) { bar.className = ''; return; }
+  const d = TRIP.days[i], st = status(d);
+  const cur = d.stops[st.cur], nx = d.stops[st.next];
+  if (!cur && !nx) { bar.className = ''; return; }
+  bar.className = 'show';
+  bar.innerHTML = (cur ? `<span>現在</span> <b>${esc(cur.name)}</b>` : '')
+    + (nx ? `${cur ? '<br>' : ''}<span>下一站 ${fmt(nx.est)}</span> ${esc(nx.name)}` : '');
+  bar.onclick = () => { show(i); const el = document.getElementById(`s${i}-${st.cur >= 0 ? st.cur : st.next}`); if (el) el.scrollIntoView({behavior:'smooth', block:'center'}); };
+}
+function markStatus(){
+  if (typeof window._day !== 'number') return;
+  const d = TRIP.days[window._day], st = status(d);
+  d.stops.forEach((s, k) => {
+    const el = document.getElementById(`s${window._day}-${k}`); if (!el) return;
+    el.classList.toggle('cur', k === st.cur); el.classList.toggle('next', k === st.next); el.classList.toggle('past', st.cur > k);
+  });
+}
+setInterval(() => { renderNow(); markStatus(); }, 60e3);
+
+let mapPref = '1'; try { mapPref = localStorage.getItem('ishigaki-map') || '1'; } catch (e) {}
+const h = location.hash;
+const now = jstNow();
+const today = TRIP.days.findIndex(d => now.y === 2026 && d.date === now.md);
+setTimeout(() => setMap(mapPref === '1'), 0);
+renderNow();
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+show(h === '#book' ? 'book' : /^#d[1-4]$/.test(h) ? +h[2] - 1 : today >= 0 ? today : 0);
+</script>
+</body>
+</html>
