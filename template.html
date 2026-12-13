@@ -167,6 +167,10 @@ details.picks[open] summary::after{transform:rotate(-135deg)}
 .bk.tax .note{margin-top:10px;font-size:12px}
 .bk.tax .plain{margin:0;font-size:14px;line-height:1.6}
 nav .book b{font-size:13px}
+.bk.prep{display:grid;grid-template-columns:1fr;gap:12px}
+.prep label{display:flex;gap:10px;align-items:center;font-size:14px}
+.prep input{width:20px;height:20px;accent-color:var(--sea);flex:none;margin:0}
+.prep input:checked+span{color:var(--mute);text-decoration:line-through}
 </style>
 </head>
 <body>
@@ -214,6 +218,15 @@ nav .book b{font-size:13px}
       <li>機場安檢後的免稅店另計，結帳就是免稅價，不用走上面流程</li>
     </ul></div>
 
+    <div class="sec">網友經驗（那霸機場，2026/12）</div>
+    <div class="bk tax"><ul>
+      <li>收據上的 QR code 決定退稅平台，同一趟可能遇到不同家，例如 J-Tax、Global Blue；回飯店前把收據依平台分好</li>
+      <li>可先在飯店掃收據 QR、輸入護照資料，就看得到退稅金額和可選的退款方式</li>
+      <li>J-Tax：託運前在機台刷護照，過海關後 DFS 對面有機台，刷護照領現金；零頭沒領到，原因不明</li>
+      <li>Global Blue：機場沒找到機台，改線上選信用卡退款</li>
+    </ul>
+    <p class="note">這是那霸機場的情況。石垣機場有沒有領現金的機台我查不到，先準備用信用卡退。</p></div>
+
     <div class="sec">我們的時間</div>
     <div class="bk tax"><p class="plain">06:45 首班 4 號巴士 → 約 07:05 到機場 → 免稅機台 → 託運報到 → 09:25 起飛。機台刷護照只要幾秒，被抽檢也有時間；但機台一定要在託運前。</p></div>
   </section>
@@ -223,6 +236,7 @@ nav .book b{font-size:13px}
 <script>
 const TRIP = /*TRIP*/null;
 
+const PREP = ["Visit Japan Web 填好入境與海關申報", "買網卡或 eSIM", "虎航線上報到", "悠遊卡餘額（搭 1841）", "日圓現金、100 円硬幣（投幣停車場）", "Google 地圖下載石垣島離線地圖"];
 const BOOK = [
   {sec:"航班", items:[
     {h:"IT736 去程", when:"12/16 06:35 → 08:35", note:"桃園 T1 → 石垣", code:"TYD42Q"},
@@ -460,7 +474,10 @@ function focusStop(li, s, fly){
 /* ---------- bookings ---------- */
 function renderBook(){
   const v = document.getElementById('bookview');
-  v.innerHTML = BOOK.map(g => `
+  let done = {}; try { done = JSON.parse(localStorage.getItem('ishigaki-prep') || '{}'); } catch (e) {}
+  const prep = `<div class="sec">出發前</div><div class="bk prep">${PREP.map((p, i) =>
+    `<label><input type="checkbox" data-i="${i}" ${done[i] ? 'checked' : ''}><span>${esc(p)}</span></label>`).join('')}</div>`;
+  v.innerHTML = prep + BOOK.map(g => `
     <div class="sec">${g.sec}</div>
     <div class="book-list">${g.items.map(it => {
       const p = it.place && PLACES[it.place];
@@ -470,6 +487,10 @@ function renderBook(){
       return `<div class="bk"><h3>${esc(it.h)}</h3><div class="acts">${acts.join('')}</div>
         <div class="when">${esc(it.when)}</div>${it.note ? `<div class="note">${esc(it.note)}</div>` : ''}${it.code ? `<button class="code" data-code="${esc(it.code)}">${esc(it.code)}</button>` : ''}${it.rows ? `<dl class="rows">${it.rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}</div>`;
     }).join('')}</div>`).join('');
+  v.querySelectorAll('.prep input').forEach(cb => cb.onchange = () => {
+    done[cb.dataset.i] = cb.checked;
+    try { localStorage.setItem('ishigaki-prep', JSON.stringify(done)); } catch (e) {}
+  });
 }
 
 /* ---------- switch view ---------- */
