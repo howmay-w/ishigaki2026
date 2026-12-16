@@ -19,6 +19,7 @@ P = {  # lat, lng ; approx=True means position not exact
     "anparu":       (24.39557, 124.14243, False),
     "kabira":       (24.45280, 124.14384, False),
     "kabirapark":   (24.46133, 124.14303, False),
+    "taiwanhi":     (24.40721, 124.17470, False),
     "yonehara":     (24.45399, 124.18856, True),
     "ugan":         (24.45260, 124.07866, False),
     "menya":        (24.33902, 124.15658, False),
@@ -36,14 +37,15 @@ Q = {
  "hirakubo":"平久保埼灯台","kaaraya":"かーら家食堂 石垣","yachimun":"やちむん館工房 石垣",
  "miyarabashi":"宮良橋 石垣","hotel":"Hotel Resort Inn Ishigakijima","takesan":"炭火焼肉 たけさん亭 石垣",
  "nicchi":"菓子と珈琲と酒 nicchi 石垣","market":"石垣市公設市場","otsuka":"焼肉 おおつか 本店 石垣",
- "yaimamura":"石垣やいま村","anparu":"名蔵アンパル","kabirapark":"川平公園 石垣",
+ "yaimamura":"石垣やいま村","anparu":"名蔵アンパル","kabirapark":"川平公園 石垣","taiwanhi":"台湾農業者入植顕頌碑",
  "yonehara":"米原のヤエヤマヤシ群落","ugan":"御神崎灯台","menya":"石垣島麺処 美崎町店",
  "stelmo":"St.ELMO 石垣","terminal":"石垣港離島ターミナル","shops":"ユーグレナモール",
  "teppen":"てっぺん 石垣市石垣15-4", "yuratiku":"ゆらてぃく市場 石垣", "sana":"サンエー石垣シティ","orix_yaeyama":"オリックスレンタカー 八重山店","busstop":"サンエー前 バス停 石垣",
 }
 
-def s(time_, name, note="", place=None, kind="sight", tel=None, walk=False, book=None, stay=None, alt=None):
+def s(time_, name, note="", place=None, kind="sight", tel=None, walk=False, book=None, stay=None, alt=None, done=False):
     d = {"t": time_, "name": name, "note": note, "kind": kind}
+    if done: d["done"] = True
     if alt: d["alt"] = alt
     if book: d["book"] = book
     if stay is not None: d["stay"] = stay
@@ -86,31 +88,28 @@ PICKS = {
 }
 
 days = [
-  {"date": "12/16", "dow": "三", "title": "抵達・北部兜風・紅樹林", "stops": [
-    s("03:10", "出門搭國光 1841", "民權建國路口站牌，松山機場 03:30 首班", kind="move"),
-    s("06:35", "IT736 桃園 T1 起飛", kind="move", book={"code":"TYD42Q","tip":"託運 15 kg、手提每人 10 kg"}),
-    s("08:35", "抵達石垣空港", place="airport", kind="move"),
-    s("10:00", "ORIX YUNA 店取車", "機場接駁，已登記 IT736", "orix_yuna", "move", "0980-84-4033", book={"code":"247279096","tip":"CDW＋RAP 已含，現場不用再加保險"}),
-    s("", "玉取崎展望台", place="tamatori"),
-    s("", "平久保崎燈塔", "", "hirakubo", alt="略過，約省 45 分鐘"),
-    s("12:30", "かーら家食堂", "11:30–15:00", "kaaraya", "food"),
-    s("14:00", "宮良橋 紅樹林", "橋西側停車場，可走到水邊", "miyarabashi"),
-    s("15:00", "入住 Hotel Resort Inn", "房內有洗衣機，評論提到有烘衣", "hotel", "stay", "+81-50-1807-5264", book={"tip":"標準雙床房，3 晚"}),
-    s("16:00", "サンエー石垣シティ", "飯店旁；買隔天早餐、洗衣精", "sana", "shop", walk=True, stay=45, alt="累了就晚餐後再去，開到 22:00"),
-    s("17:30", "炭火焼肉 たけさん亭", "", "takesan", "food", book={"code":"X9QQUU","tip":"2 人"}),
-    s("", "甜點 NICCHI", "14:00–24:00", "nicchi", "food", stay=40, alt="略過，直接回飯店洗衣休息"),
+  {"date": "12/16", "dow": "三", "title": "抵達・玉取崎・川平灣", "stops": [
+    s("03:10", "出門搭國光 1841", "民權建國路口站牌，松山機場 03:30 首班", kind="move", done=True),
+    s("06:35", "IT736 桃園 T1 起飛", kind="move", book={"code":"TYD42Q","tip":"託運 15 kg、手提每人 10 kg"}, done=True),
+    s("08:35", "抵達石垣空港", place="airport", kind="move", done=True),
+    s("10:00", "ORIX YUNA 店取車", "機場接駁，已登記 IT736", "orix_yuna", "move", "0980-84-4033", book={"code":"247279096","tip":"CDW＋RAP 已含，現場不用再加保險"}, done=True),
+    s("", "玉取崎展望台", place="tamatori", done=True),
+    s("12:20", "川平灣 玻璃底船・川平公園", "川平マリンサービス", "kabirapark", done=True, stay=150),
+    s("", "台灣農業者入植顕頌碑・土地公廟", "名藏水庫旁", "taiwanhi", done=True),
+    s("", "入住 Hotel Resort Inn", "大廳平板自助入住；房內有洗衣機", "hotel", "stay", "+81-50-1807-5264", book={"tip":"標準雙床房，3 晚"}, done=True),
+    s("17:30", "炭火焼肉 たけさん亭", "", "takesan", "food", book={"code":"X9QQUU","tip":"2 人"}, done=True),
     s("", "回飯店", place="hotel", kind="stay"),
   ]},
-  {"date": "12/17", "dow": "四", "title": "川平灣・夕陽", "stops": [
-    s("10:00", "飯店出發", place="hotel", kind="stay", alt="早餐前一晚在對面超市買，房內吃"),
-    s("上午", "公設市場・ユーグレナモール", "特產品販売センター 10:00–19:00", "market", "shop"),
-    s("12:00", "焼肉 おおつか 本店", "11:00–22:30，不定休；無停車場", "otsuka", "food", "0980-87-9611"),
-    s("13:20", "石垣やいま村", "古民家、松鼠猴、民謠表演", "yaimamura"),
-    s("", "名藏 Anparu", place="anparu"),
-    s("14:30", "川平灣 玻璃底船・川平公園展望台", "出發前 2 小時線上預約", "kabirapark"),
-    s("", "米原椰子林步道", "約 10 分鐘；周邊工房、黑珍珠店", "yonehara", alt="略過，川平工房逛完直接去御神崎"),
-    s("17:30", "御神崎 夕陽", "日落約 18:00", "ugan"),
-    s("19:00", "石垣島麺処 美崎町店", "附近投幣停車場", "menya", "food", alt="看完夕陽直接回飯店（約 35 分），對面超市買菜回房煮"),
+  {"date": "12/17", "dow": "四", "title": "市場・やいま村・夕陽", "stops": [
+    s("10:00", "飯店出發", "早餐：サンエー 9:00 開門，出發前走過去買", place="hotel", kind="stay"),
+    s("", "宮良橋 紅樹林", "12/16 沒去的；橋西側停車場，可走到水邊", "miyarabashi", stay=25, alt="略過，直接去市區"),
+    s("", "公設市場・ユーグレナモール", "市場 9:00–19:00；2 樓特產品販売センター 10:00–19:00，不定休；市場無停車場", "market", "shop", stay=75),
+    s("12:30", "焼肉 おおつか 本店", "11:00–22:30，不定休；無停車場，車停在市場附近同一處", "otsuka", "food", "0980-87-9611", walk=True),
+    s("14:00", "石垣やいま村", "9:00–17:30；古民家、松鼠猴、民謠表演；停車場約 100 台", "yaimamura", stay=75),
+    s("", "名藏 Anparu", "名藏濕地，路邊看一下就好", "anparu", stay=20),
+    s("", "米原椰子林步道", "約 10 分鐘；周邊工房、黑珍珠店；等日落前的空檔", "yonehara", stay=60, alt="略過，從やいま村直接去御神崎"),
+    s("17:30", "御神崎 夕陽", "日落 17:58；停車場約 10 台；冬天風大，外套帶著", "ugan", alt="雲很厚就不去，直接回市區吃飯"),
+    s("19:00", "石垣島麺処 美崎町店", "17:00 起營業；附近投幣停車場", "menya", "food", alt="看完夕陽直接回飯店（約 35 分），對面超市買菜回房煮"),
     s("", "回飯店", "サンエー開到 22:00，可順路買隔天早餐", "hotel", "stay"),
   ]},
   {"date": "12/18", "dow": "五", "title": "St.ELMO・購物", "stops": [
@@ -133,7 +132,25 @@ days = [
   ]},
 ]
 
+CACHE = {}
+try:
+    for _d in json.load(open("trip.json", encoding="utf-8"))["days"]:
+        _prev = None
+        for _x in _d["stops"]:
+            if "lat" not in _x: continue
+            if _prev and "leg" in _x and not _x.get("legApprox"):
+                CACHE[(_prev["place"], _x["place"])] = _x["leg"]
+            _prev = _x
+except Exception:
+    pass
+
 def route(a, b, profile="driving"):
+    hit = CACHE.get((a["place"], b["place"]))
+    if hit:
+        return hit["path"], None, hit["km"] * 1000
+    rev = CACHE.get((b["place"], a["place"]))
+    if rev:
+        return rev["path"][::-1], None, rev["km"] * 1000
     url = (f"https://router.project-osrm.org/route/v1/{profile}/"
            f"{a['lng']},{a['lat']};{b['lng']},{b['lat']}?overview=full&geometries=geojson")
     for _ in range(3):
@@ -146,7 +163,11 @@ def route(a, b, profile="driving"):
             return coords, rt["duration"], rt["distance"]
         except Exception as e:
             time.sleep(2)
-    return None, None, None
+    # 路線服務連不到：畫直線，距離用直線 ×1.3 估
+    import math
+    dy = (b["lat"] - a["lat"]) * 111000
+    dx = (b["lng"] - a["lng"]) * 111000 * math.cos(math.radians(a["lat"]))
+    return [[a["lat"], a["lng"]], [b["lat"], b["lng"]]], None, math.hypot(dx, dy) * 1.3
 
 for d in days:
     mapped = [x for x in d["stops"] if "lat" in x]
@@ -157,6 +178,8 @@ for d in days:
         if a["place"] == b["place"]:
             continue
         coords, dur, dist = route(a, b)
+        if coords and len(coords) == 2:
+            b["legApprox"] = True
         if coords and (a.get("approx") or b.get("approx")):
             coords = [[a["lat"], a["lng"]], [b["lat"], b["lng"]]]
             b["legApprox"] = True
@@ -180,6 +203,6 @@ for d in days:
         if d["date"] == "12/19" and x.get("place") == "airport": x["bus"] = True
 for d in days:
     d["picks"] = PICKS.get(d["date"], [])
-json.dump({"days": days}, open("/home/claude/site/trip.json", "w"), ensure_ascii=False)
+json.dump({"days": days}, open("trip.json", "w", encoding="utf-8"), ensure_ascii=False)
 for d in days:
     print(d["date"], [(x["name"], x.get("leg", {}).get("min")) for x in d["stops"]])

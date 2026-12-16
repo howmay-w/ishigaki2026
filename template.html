@@ -96,6 +96,7 @@ main{padding:4px 16px calc(env(safe-area-inset-bottom) + 40px)}
   background:#D6E9E1;color:var(--sea);font-size:12px;font-weight:700;border:0}
 .bkchip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--sea)}
 .bkchip code{font:700 12px/1 ui-monospace,Menlo,monospace;letter-spacing:.05em;color:var(--ink)}
+.bkchip.done{margin-left:6px}
 .bkchip.ok{background:var(--sea);color:#fff}.bkchip.ok code{color:#fff}.bkchip.ok::before{background:#fff}
 .bktip{font-size:12px;color:var(--mute);margin-top:4px}
 .stop.cur{background:var(--card)}
@@ -361,7 +362,7 @@ function renderDay(i){
     li.innerHTML = `
       <div class="t${hasTime ? '' : ' est'}">${timeHtml}</div>
       ${s.lat ? `<div class="pin">${s.n}</div>` : `<div class="pin dot"></div>`}
-      <div><div class="name">${esc(s.name)}</div>${s.note ? `<div class="note">${esc(s.note)}</div>` : ''}${s.alt ? `<div class="alt"><b>備案</b>${esc(s.alt)}</div>` : ''}${bookHtml}</div>
+      <div><div class="name">${esc(s.name)}</div>${s.note ? `<div class="note">${esc(s.note)}</div>` : ''}${s.alt ? `<div class="alt"><b>備案</b>${esc(s.alt)}</div>` : ''}${bookHtml}${s.done ? `<span class="bkchip done">已去</span>` : ''}</div>
       <div class="acts">${acts.join('')}</div>`;
     tl.appendChild(li);
 
